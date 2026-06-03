@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Environment variables
+.env
+.env.local
+
+# Build output
+dist/
+server/public/app/
+
+# Database and data
+server/data/
+
+# Logs
+*.log
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Temporary fix files
+server/fix*.js
+server/fix*.bat
+server/fix*.py
+
+# Generated images
+server/public/images/*.png
+server/public/qrcodes/*.png
+server/public/labels/*.png

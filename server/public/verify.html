@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>承诺达标合格证查验</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, "Microsoft YaHei", "PingFang SC", sans-serif;
+      background: #f0f2f5;
+      color: #333;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .container {
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1a6b3c, #2d8f5e);
+      color: white;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .header h1 {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    .header p {
+      font-size: 12px;
+      opacity: 0.85;
+      margin-top: 6px;
+    }
+
+    /* Loading & Error */
+    .loading, .error {
+      text-align: center;
+      padding: 48px 20px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid #e0e0e0;
+      border-top-color: #1a6b3c;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { color: #999; font-size: 14px; }
+    .error-icon { font-size: 48px; margin-bottom: 12px; }
+    .error-title { font-size: 18px; font-weight: 600; color: #c62828; margin-bottom: 8px; }
+    .error-desc { font-size: 14px; color: #666; }
+
+    /* Status Badge */
+    .status-badge {
+      text-align: center;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .status-valid {
+      background: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #a5d6a7;
+    }
+    .status-invalid {
+      background: #fbe9e7;
+      color: #c62828;
+      border: 1px solid #ef9a9a;
+    }
+    .status-icon { font-size: 32px; display: block; margin-bottom: 4px; }
+
+    /* Cert Card */
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1a6b3c;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 2px solid #1a6b3c;
+    }
+    .info-row {
+      display: flex;
+      padding: 6px 0;
+      font-size: 14px;
+      border-bottom: 1px solid #f5f5f5;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-label {
+      color: #888;
+      width: 80px;
+      flex-shrink: 0;
+    }
+    .info-value {
+      color: #333;
+      flex: 1;
+      word-break: break-all;
+    }
+
+    /* Cert Image */
+    .cert-image-card .cert-image {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #eee;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 11px;
+      color: #999;
+    }
+
+    /* Verify Again */
+    .verify-again {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      background: #1a6b3c;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+    }
+    .verify-again:active { background: #2d8f5e; }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .input-group input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+    .input-group input:focus { border-color: #2d8f5e; }
+    .input-group button {
+      padding: 10px 20px;
+      background: #1a6b3c;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .input-group button:active { background: #2d8f5e; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🌾 承诺达标合格证</h1>
+      <p>农产品质量安全追溯查验</p>
+    </div>
+
+    <div id="app">
+      <!-- Loading state -->
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p class="loading-text">正在查验合格证...</p>
+      </div>
+
+      <!-- Error state -->
+      <div class="error" id="error" style="display:none">
+        <div class="error-icon">⚠️</div>
+        <p class="error-title" id="errorTitle">查验失败</p>
+        <p class="error-desc" id="errorDesc">无法获取合格证信息</p>
+      </div>
+
+      <!-- Result state -->
+      <div id="result" style="display:none">
+        <div class="status-badge" id="statusBadge">
+          <span class="status-icon" id="statusIcon">✅</span>
+          <span id="statusText">合格证有效</span>
+        </div>
+
+        <div class="card" id="certInfoCard">
+          <div class="card-title">📋 基本信息</div>
+          <div id="certInfo"></div>
+        </div>
+
+        <div class="card cert-image-card" id="imageCard" style="display:none">
+          <div class="card-title">🖼️ 合格证样式</div>
+          <img id="certImage" class="cert-image" alt="合格证图片" />
+        </div>
+
+        <button class="verify-again" onclick="showInput()">查询其他合格证</button>
+        <div id="manualInput" style="display:none">
+          <div class="input-group">
+            <input type="text" id="certNoInput" placeholder="输入合格证编号" />
+            <button onclick="lookup()">查询</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      依据《农产品质量安全承诺达标合格证管理办法》<br/>
+      本查验结果仅供参考，以纸质原件为准
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Get query parameter from URL
+     */
+    function getQueryParam(name) {
+      const params = new URLSearchParams(window.location.search);
+      return params.get(name);
+    }
+
+    /**
+     * Format date string for display
+     */
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr);
+      const pad = (n) => String(n).padStart(2, '0');
+      return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+
+    /**
+     * Show loading state
+     */
+    function showLoading() {
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('error').style.display = 'none';
+      document.getElementById('result').style.display = 'none';
+    }
+
+    /**
+     * Show error state
+     */
+    function showError(title, desc) {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('error').style.display = 'block';
+      document.getElementById('result').style.display = 'none';
+      document.getElementById('errorTitle').textContent = title;
+      document.getElementById('errorDesc').textContent = desc;
+    }
+
+    /**
+     * Show manual input
+     */
+    function showInput() {
+      const el = document.getElementById('manualInput');
+      el.style.display = el.style.display === 'none' ? 'block' : 'none';
+      if (el.style.display === 'block') {
+        document.getElementById('certNoInput').focus();
+      }
+    }
+
+    /**
+     * Lookup certificate by input
+     */
+    function lookup() {
+      const certNo = document.getElementById('certNoInput').value.trim();
+      if (!certNo) {
+        alert('请输入合格证编号');
+        return;
+      }
+      window.history.replaceState(null, '', '?certNo=' + encodeURIComponent(certNo));
+      fetchCertificate(certNo);
+    }
+
+    /**
+     * Fetch and display certificate data
+     */
+    function fetchCertificate(certNo) {
+      if (!certNo) {
+        showError('缺少参数', '请在URL中添加 certNo 参数');
+        return;
+      }
+
+      showLoading();
+
+      // Fetch verification result and detail in parallel
+      Promise.all([
+        fetch('/api/certificate/verify?certNo=' + encodeURIComponent(certNo)).then(r => r.json()),
+        fetch('/api/certificate/query?certNo=' + encodeURIComponent(certNo)).then(r => r.json())
+      ]).then(function(results) {
+        const verifyRes = results[0];
+        const queryRes = results[1];
+
+        if (!verifyRes.success || !queryRes.success) {
+          showError('查询失败', '服务器返回异常');
+          return;
+        }
+
+        const verifyData = verifyRes.data;
+        const certData = queryRes.data;
+
+        // Status badge
+        var statusBadge = document.getElementById('statusBadge');
+        var statusIcon = document.getElementById('statusIcon');
+        var statusText = document.getElementById('statusText');
+
+        if (verifyData.valid && certData.status === 1) {
+          statusBadge.className = 'status-badge status-valid';
+          statusIcon.textContent = '✅';
+          statusText.textContent = '合格证有效';
+        } else if (certData.status === 0) {
+          statusBadge.className = 'status-badge status-invalid';
+          statusIcon.textContent = '❌';
+          statusText.textContent = '合格证已作废';
+        } else {
+          statusBadge.className = 'status-badge status-invalid';
+          statusIcon.textContent = '⏰';
+          statusText.textContent = '合格证已过期';
+        }
+
+        // Certificate info table
+        var basisMap = { 1: '质量安全控制符合要求', 2: '自行检测合格', 3: '委托检测合格' };
+        var categoryMap = { '01': '蔬菜', '02': '水果', '03': '茶鲜叶', '04': '畜禽', '05': '禽蛋', '06': '养殖水产品', '99': '其他' };
+
+        var infoHtml = '';
+        var fields = [
+          { label: '合格证编号', value: certData.certNo },
+          { label: '产品名称', value: certData.productName },
+          { label: '产品分类', value: categoryMap[certData.productCategory] || '其他' },
+          { label: '产品数量', value: certData.productQty + ' ' + certData.unit },
+          { label: '产地', value: certData.origin },
+          { label: '承诺事项', value: '未使用禁用农药兽药<br/>残留不超标' },
+          { label: '承诺依据', value: basisMap[certData.promiseBasis] || '-' },
+          { label: '承诺主体', value: certData.issuerName },
+          { label: '联系方式', value: certData.issuerPhone || '-' },
+          { label: '开具时间', value: formatDate(certData.issueTime) },
+          { label: '有效期至', value: formatDate(certData.validUntil) },
+        ];
+        for (var i = 0; i < fields.length; i++) {
+          infoHtml += '<div class="info-row"><span class="info-label">' + fields[i].label + '</span><span class="info-value">' + fields[i].value + '</span></div>';
+        }
+        document.getElementById('certInfo').innerHTML = infoHtml;
+
+        // Certificate image
+        var imageCard = document.getElementById('imageCard');
+        var certImage = document.getElementById('certImage');
+        if (certData.imageUrl) {
+          imageCard.style.display = 'block';
+          certImage.src = certData.imageUrl;
+          certImage.onerror = function() { imageCard.style.display = 'none'; };
+        } else {
+          imageCard.style.display = 'none';
+        }
+
+        // Show result
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('error').style.display = 'none';
+        document.getElementById('result').style.display = 'block';
+      }).catch(function(err) {
+        showError('网络错误', '无法连接到服务器，请检查网络后重试');
+      });
+    }
+
+    // Auto-start on page load
+    var certNo = getQueryParam('certNo');
+    if (certNo) {
+      fetchCertificate(certNo);
+    } else {
+      showError('缺少参数', '请在URL中添加 certNo 参数');
+      showInput();
+    }
+  </script>
+</body>
+</html>

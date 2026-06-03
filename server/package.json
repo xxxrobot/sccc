@@ -1,0 +1,41 @@
+{
+  "name": "certificate-server",
+  "version": "1.0.0",
+  "description": "农产品承诺达标合格证管理系统 - 后端服务",
+  "main": "src/index.js",
+  "bin": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "build:ui": "node -e \"require('child_process').execSync('npm run build', {cwd: '../client', stdio: 'inherit'})\"",
+    "build:exe": "npm run build:ui && npx pkg . --targets node22-win-x64 --output ../dist/certificate-server.exe"
+  },
+  "pkg": {
+    "assets": [
+      "public/**/*",
+      ".env",
+      ".env.example",
+      "node_modules/@img/**/*",
+      "node_modules/sqlite3/build/Release/node_sqlite3.node"
+    ],
+    "targets": [
+      "node22-win-x64"
+    ],
+    "outputPath": "../dist"
+  },
+  "dependencies": {
+    "ali-oss": "^6.23.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^4.22.2",
+    "qrcode": "^1.5.4",
+    "sequelize": "^6.37.8",
+    "sharp": "^0.33.5",
+    "sqlite3": "^5.1.7",
+    "uuid": "^10.0.0"
+  },
+  "devDependencies": {
+    "@yao-pkg/pkg": "^6.20.0"
+  }
+}
+
