@@ -91,6 +91,9 @@ function buildCertSvg(cert, qrDataUrl) {
 
     <!-- Footer -->
     <text x="${w / 2}" y="${h - 22}" class="footer-text">本合格证依据《农产品质量安全承诺达标合格证管理办法》开具</text>
+
+    <!-- Watermark -->
+    <text x="${w - 80}" y="${h - 50}" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="14" fill="rgba(200, 200, 200, 0.5)" text-anchor="middle">八仙联萌</text>
   </svg>`;
 }
 
@@ -120,3 +123,4 @@ async function generateCertificateImage(cert, baseUrl = '', ossImageUrl = '') {
 }
 
 module.exports = { generateCertificateImage };
+

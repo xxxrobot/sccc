@@ -25,9 +25,12 @@ async function generateLabelImage(cert, baseUrl, ossImageUrl) {
   svg += "<text x=\"16\" y=\"130\" font-family=\"Microsoft YaHei,PingFang SC,sans-serif\" font-size=\"12\" fill=\"#333\">日期: " + formatShortDate(cert.issueTime) + "</text>";
   svg += "<image x=\"280\" y=\"60\" width=\"100\" height=\"100\" href=\"" + qrDataUrl + "\"/>";
   svg += "<text x=\"330\" y=\"175\" font-family=\"Microsoft YaHei,PingFang SC,sans-serif\" font-size=\"10\" fill=\"#666\" text-anchor=\"middle\">扫码查验</text>";
-  svg += "</svg>";
+  svg += "<!-- Watermark -->
+  <text x="360" y="260" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="10" fill="rgba(200, 200, 200, 0.5)" text-anchor="middle">八仙联萌</text>
+</svg>";
   await sharp(Buffer.from(svg)).png().toFile(filePath);
   return filePath;
 }
 
 module.exports = { generateLabelImage };
+
