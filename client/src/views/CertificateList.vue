@@ -100,7 +100,7 @@ async function handleVoid(id) {
     await voidCertificate(id)
     await loadList(page.value)
   } catch (error) {
-    alert('作废失败：' + (error.response?.data?.message || error.message))
+    alert('作废失败：' + (error.message || '未知错误'))
   }
 }
 

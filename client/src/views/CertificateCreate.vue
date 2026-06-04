@@ -185,7 +185,7 @@ async function handleSubmit() {
     result.value = response.data.data
     showResult.value = true
   } catch (error) {
-    alert('生成失败：' + (error.response?.data?.message || error.message))
+    alert('生成失败：' + (error.message || '未知错误'))
   } finally {
     submitting.value = false
   }

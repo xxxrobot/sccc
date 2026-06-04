@@ -1,60 +1,106 @@
-import axios from 'axios'
-
-const api = axios.create({
-  baseURL: '/api',
-  timeout: 30000,
-})
+/**
+ * Local API layer - wraps in-browser service calls with the same interface
+ * as the previous server-based API, so views require minimal changes.
+ */
+import * as certService from '../services/certificateService.js'
 
 /**
- * Create a new certificate
- * @param {Object} data - Certificate data
- * @returns {Promise}
+ * Create a new certificate locally.
+ * @param {Object} data - Certificate form data
+ * @returns {Promise<{data: {data: Object, success: boolean, message: string}}>}
  */
-export function createCertificate(data) {
-  return api.post('/certificate/create', data)
+export async function createCertificate(data) {
+  const result = await certService.createCertificate(data)
+  return {
+    data: {
+      success: true,
+      message: 'Certificate created successfully',
+      data: result,
+    },
+  }
 }
 
 /**
- * List certificates
+ * List certificates with pagination.
  * @param {Object} params - { page, pageSize }
- * @returns {Promise}
+ * @returns {Promise<{data: {data: {list: Array, total: number, page: number, pageSize: number}}}>}
  */
-export function listCertificates(params = {}) {
-  return api.get('/certificate/list', { params })
+export async function listCertificates(params = {}) {
+  const result = await certService.listCertificates(params)
+  return {
+    data: {
+      success: true,
+      data: result,
+    },
+  }
 }
 
 /**
- * Get certificate detail by ID
+ * Get certificate detail by ID.
  * @param {number} id - Certificate ID
- * @returns {Promise}
+ * @returns {Promise<{data: {data: Object|null}}>}
  */
-export function getCertificateDetail(id) {
-  return api.get(`/certificate/detail/${id}`)
+export async function getCertificateDetail(id) {
+  const cert = await certService.getCertificateDetail(id)
+  return {
+    data: {
+      success: true,
+      data: cert,
+    },
+  }
 }
 
 /**
- * Query certificate by certNo
+ * Query certificate by certNo.
  * @param {string} certNo - Certificate number
- * @returns {Promise}
+ * @returns {Promise<{data: {data: Object|null}}>}
  */
-export function queryCertificate(certNo) {
-  return api.get('/certificate/query', { params: { certNo } })
+export async function queryCertificate(certNo) {
+  const cert = await certService.queryCertificate(certNo)
+  return {
+    data: {
+      success: true,
+      data: cert,
+    },
+  }
 }
 
 /**
- * Void a certificate
+ * Void a certificate by ID.
  * @param {number} id - Certificate ID
- * @returns {Promise}
+ * @returns {Promise<{data: {success: boolean}}>}
  */
-export function voidCertificate(id) {
-  return api.put(`/certificate/void/${id}`)
+export async function voidCertificate(id) {
+  await certService.voidCertificate(id)
+  return {
+    data: {
+      success: true,
+      message: 'Certificate voided successfully',
+    },
+  }
 }
 
 /**
- * Verify a certificate
+ * Verify a certificate by certNo.
  * @param {string} certNo - Certificate number
- * @returns {Promise}
+ * @returns {Promise<{data: {data: Object}}>}
  */
-export function verifyCertificate(certNo) {
-  return api.get('/certificate/verify', { params: { certNo } })
+export async function verifyCertificate(certNo) {
+  const result = await certService.verifyCertificate(certNo)
+  return {
+    data: {
+      success: true,
+      data: result,
+    },
+  }
+}
+
+/**
+ * Get label image data URL for a certificate.
+ * Used for the print functionality.
+ * @param {number} id - Certificate ID
+ * @returns {Promise<string|null>}
+ */
+export async function getCertificateLabel(id) {
+  return certService.getCertificateLabel(id)
 }

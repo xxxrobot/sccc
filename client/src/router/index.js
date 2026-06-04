@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHashHistory } from 'vue-router'
 import CertificateCreate from '../views/CertificateCreate.vue'
 import CertificateList from '../views/CertificateList.vue'
 import CertificateDetail from '../views/CertificateDetail.vue'
@@ -29,7 +29,7 @@ const routes = [
 ]
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHashHistory(),
   routes,
 })
 

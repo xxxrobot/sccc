@@ -3,27 +3,13 @@ import vue from '@vitejs/plugin-vue'
 
 export default defineConfig({
   plugins: [vue()],
-  // Build frontend into server's public directory for embedded serving
   base: '',
   build: {
-    outDir: '../server/public/app',
+    outDir: 'dist',
     emptyOutDir: true,
   },
   server: {
+    host: '0.0.0.0',
     port: 5173,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-      },
-      '/images': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-      },
-      '/qrcodes': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-      },
-    },
   },
 })

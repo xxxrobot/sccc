@@ -88,7 +88,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { getCertificateDetail } from '../api/index.js'
+import { getCertificateDetail, getCertificateLabel } from '../api/index.js'
 
 const route = useRoute()
 const cert = ref(null)
@@ -119,52 +119,61 @@ function formatDate(dateStr) {
 
 /**
  * Open a print-friendly window with the certificate label.
- * The label PNG is loaded and the print dialog is triggered.
+ * The label is generated locally as a data URL and the print dialog is triggered.
  */
-function printLabel() {
-  const labelUrl = `/api/certificate/label/${route.params.id}`
-  const printWindow = window.open('', '_blank', 'width=500,height=700')
-  if (!printWindow) {
-    alert('请允许弹出窗口以打印标签')
-    return
+async function printLabel() {
+  if (!cert.value) return
+  try {
+    const labelDataUrl = await getCertificateLabel(route.params.id)
+    if (!labelDataUrl) {
+      alert('无法生成标签')
+      return
+    }
+    const printWindow = window.open('', '_blank', 'width=500,height=700')
+    if (!printWindow) {
+      alert('请允许弹出窗口以打印标签')
+      return
+    }
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html>
+      <head><title>打印合格证标签</title>
+      <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+          display: flex; flex-direction: column; align-items: center;
+          justify-content: center; min-height: 100vh; font-family: sans-serif;
+        }
+        .print-container { padding: 20px; text-align: center; }
+        img { max-width: 100%; height: auto; border: 1px solid #ddd; }
+        .hint { margin-top: 16px; color: #999; font-size: 13px; }
+        @media print {
+          body { min-height: auto; }
+          .print-container { padding: 0; }
+          .hint { display: none; }
+        }
+      </style>
+      </head>
+      <body>
+        <div class="print-container">
+          <img src="${labelDataUrl}" alt="合格证标签" />
+          <p class="hint">按 Ctrl+P 打印 / 按 Esc 关闭</p>
+        </div>
+        <script>
+          window.onload = function() {
+            setTimeout(function() {
+              var h = document.querySelector('.hint');
+              h.textContent = '按 Ctrl+P 打印 / 按 Esc 关闭';
+            }, 500);
+          };
+        <\\/script>
+      </body>
+      </html>
+    `)
+    printWindow.document.close()
+  } catch (error) {
+    alert('打印失败：' + error.message)
   }
-  printWindow.document.write(`
-    <!DOCTYPE html>
-    <html>
-    <head><title>打印合格证标签</title>
-    <style>
-      * { margin: 0; padding: 0; box-sizing: border-box; }
-      body {
-        display: flex; flex-direction: column; align-items: center;
-        justify-content: center; min-height: 100vh; font-family: sans-serif;
-      }
-      .print-container { padding: 20px; text-align: center; }
-      img { max-width: 100%; height: auto; border: 1px solid #ddd; }
-      .hint { margin-top: 16px; color: #999; font-size: 13px; }
-      @media print {
-        body { min-height: auto; }
-        .print-container { padding: 0; }
-        .hint { display: none; }
-      }
-    </style>
-    </head>
-    <body>
-      <div class="print-container">
-        <img src="${labelUrl}" alt="合格证标签" />
-        <p class="hint">请使用 Ctrl+P 打印此标签</p>
-      </div>
-      <script>
-        window.onload = function() {
-          setTimeout(function() {
-            var h = document.querySelector('.hint');
-            h.textContent = '按 Ctrl+P 打印 / 按 Esc 关闭';
-          }, 500);
-        };
-      <\\/script>
-    </body>
-    </html>
-  `)
-  printWindow.document.close()
 }
 
 onMounted(async () => {
