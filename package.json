@@ -1,0 +1,64 @@
+{
+  "name": "certificate-desktop",
+  "version": "1.0.0",
+  "description": "Certificate Management System",
+  "main": "electron/main.js",
+  "author": "BaxianLianmeng",
+  "license": "MIT",
+  "scripts": {
+    "dev": "electron electron/main.js --dev",
+    "start": "electron electron/main.js",
+    "build:ui": "npm --prefix server run build:ui",
+    "build:server": "npm --prefix server run build:exe",
+    "dist": "electron-builder --win",
+    "dist:portable": "electron-builder --win portable",
+    "dist:installer": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.baxianlianmeng.certificate",
+    "productName": "CertificateManagement",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "dist/",
+        "to": "server",
+        "filter": ["certificate-server.exe", ".env", "data/**/*"]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "signAndEditExecutable": false,
+      "compression": "store"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "承诺达标合格证管理系统",
+      "artifactName": "承诺达标合格证管理系统_Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "承诺达标合格证管理系统_Portable.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.0"
+  }
+}
