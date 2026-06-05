@@ -1,3 +1,18 @@
+-- User table for authentication
+CREATE TABLE IF NOT EXISTS user_info (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  userType INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  phone TEXT UNIQUE NOT NULL,
+  password TEXT NOT NULL,
+  address TEXT DEFAULT '',
+  creditCode TEXT DEFAULT '',
+  idCard TEXT DEFAULT '',
+  status INTEGER DEFAULT 1,
+  createdAt TEXT DEFAULT (datetime('now', 'localtime')),
+  updatedAt TEXT DEFAULT (datetime('now', 'localtime'))
+);
+
 -- Certificate database schema
 CREATE TABLE IF NOT EXISTS certificates (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

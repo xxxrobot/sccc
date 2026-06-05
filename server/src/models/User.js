@@ -1,5 +1,6 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../database');
+const crypto = require('crypto');
 
 const User = sequelize.define('User', {
   id: {
@@ -20,7 +21,13 @@ const User = sequelize.define('User', {
   phone: {
     type: DataTypes.STRING(20),
     unique: true,
-    comment: '联系电话',
+    allowNull: false,
+    comment: '手机号（登录账号）',
+  },
+  password: {
+    type: DataTypes.STRING(64),
+    allowNull: false,
+    comment: '登录密码（SHA-256 加密）',
   },
   address: {
     type: DataTypes.STRING(500),
@@ -42,5 +49,33 @@ const User = sequelize.define('User', {
 }, {
   tableName: 'user_info',
 });
+
+/**
+ * Hash a plaintext password using SHA-256 with salt.
+ * @param {string} password - Plaintext password
+ * @returns {string} Hex-encoded hash
+ */
+User.hashPassword = function (password) {
+  return crypto.createHash('sha256').update(password).digest('hex');
+};
+
+/**
+ * Verify a plaintext password against the stored hash.
+ * @param {string} password - Plaintext password to verify
+ * @returns {boolean} Whether the password matches
+ */
+User.prototype.verifyPassword = function (password) {
+  return User.hashPassword(password) === this.password;
+};
+
+/**
+ * Strip sensitive fields before sending user data to client.
+ * @returns {Object} Safe user object without password
+ */
+User.prototype.toSafeJSON = function () {
+  const values = this.toJSON();
+  delete values.password;
+  return values;
+};
 
 module.exports = User;

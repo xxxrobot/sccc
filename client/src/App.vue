@@ -1,11 +1,18 @@
 <template>
   <div id="app-container">
-    <header class="app-header">
+    <header v-if="showHeader" class="app-header">
       <div class="header-content">
         <h1 class="app-title">农产品承诺达标合格证管理系统</h1>
         <nav class="app-nav">
           <router-link to="/certificate/create" class="nav-link">开具合格证</router-link>
           <router-link to="/certificate/list" class="nav-link">合格证列表</router-link>
+          <div class="user-section" v-if="user">
+            <span class="user-info">
+              <span class="user-icon">&#128100;</span>
+              {{ user.name }}
+            </span>
+            <button class="btn-logout" @click="handleLogout">退出</button>
+          </div>
         </nav>
       </div>
     </header>
@@ -16,6 +23,47 @@
 </template>
 
 <script setup>
+import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { currentUser, loggedIn, logout } from './api/auth.js'
+
+const router = useRouter()
+const user = ref(null)
+
+/**
+ * Check if the current route should show the header.
+ * Hide header on login page.
+ */
+const showHeader = computed(() => {
+  return router.currentRoute.value.name !== 'Login'
+})
+
+/**
+ * Initialize user state on mount.
+ */
+onMounted(() => {
+  if (loggedIn()) {
+    user.value = currentUser()
+  }
+})
+
+/**
+ * Handle logout action.
+ */
+function handleLogout() {
+  logout()
+  user.value = null
+  router.push('/login')
+}
+
+/**
+ * Watch for route changes to update user state (e.g., after login redirect).
+ */
+router.afterEach(() => {
+  if (loggedIn() && !user.value) {
+    user.value = currentUser()
+  }
+})
 </script>
 
 <style>
@@ -57,10 +105,12 @@ body {
   font-size: 20px;
   font-weight: 600;
   letter-spacing: 1px;
+  white-space: nowrap;
 }
 
 .app-nav {
   display: flex;
+  align-items: center;
   gap: 8px;
 }
 
@@ -77,6 +127,42 @@ body {
 .nav-link.router-link-active {
   background: rgba(255, 255, 255, 0.15);
   color: white;
+}
+
+.user-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: 16px;
+  padding-left: 16px;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.user-info {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.95);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.user-icon {
+  font-size: 16px;
+}
+
+.btn-logout {
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 5px 14px;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-logout:hover {
+  background: rgba(255, 255, 255, 0.25);
 }
 
 .app-main {

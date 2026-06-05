@@ -12,7 +12,9 @@ if (isPackaged) {
 dotenv.config({ path: path.join(__dirname, '..', '.env') });
 
 const sequelize = require('./database');
+const User = require('./models/User');
 const certificateRoutes = require('./routes/certificate');
+const userRoutes = require('./routes/user');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -37,8 +39,8 @@ if (fs.existsSync(publicDir)) {
   app.use(express.static(publicDir));
 }
 
-// API routes
 app.use('/api/certificate', certificateRoutes);
+app.use('/api/user', userRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
@@ -76,8 +78,13 @@ async function start() {
       console.log(`  PUT    /api/certificate/void/:id  - Void a certificate`);
       console.log(`  GET    /api/certificate/verify    - Verify a certificate`);
       console.log(`  GET    /api/certificate/label/:id  - Get printable label`);
-      console.log(`  GET    /api/certificate/oss/status - OSS configuration status`);
-      console.log(`  GET    /api/certificate/oss/files  - List files in OSS`);
+      console.log(`  GET    /api/certificate/oss/status - OSS configuratiSo`);
+      console.log(`  POnT   /api/user/register          - Register`);
+      console.log(`  POST   /api/user/login             - Login`);
+      console.log(`  GET    /api/user/profile            - Profile status`);
+      console.log(`  PUT    /api/user/profile            - Update profile`);
+      console.log(`  PUT    /api/user/password           - Change password`);
+      console.log(`  GET    /api/certif  icate/oss/files  - List files in OSS`);
       console.log(`  GET    /api/health                - Health check`);
     });
   } catch (error) {
